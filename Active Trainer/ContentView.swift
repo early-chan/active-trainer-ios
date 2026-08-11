@@ -43,20 +43,34 @@ struct ContentView: View {
             LabeledContent {
                 
                 if workoutAgent.isWorkoutActive {
-                    Button("Stop Workout", action: workoutAgent.stopWorkout).tint(.red)
+                    Button("Stop Workout", action: workoutAgent.stopWorkout).tint(.pink)
                 }
                 else {
                     Button("Start Workout", action: workoutAgent.startWorkout).tint(.green)
                 }
                 
             } label: {
-                HStack {
-                    Image(systemName: "figure.strengthtraining.traditional")
-                    ZStack {
+                HStack(alignment: .top) {
+                    
+                    VStack(alignment: .leading, spacing: 4) {
+                        Image(systemName: "figure.strengthtraining.traditional")
+                            .frame(height: 20)
+                        
+//                        InfoStud(color: .primary)
+                        
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 4) {
                         Image(systemName: "figure.indoor.rowing")
+                            .frame(height: 20)
+                        
                         if rowingMachine.isConnected {
-                            Image(systemName: "checkmark").tint(.green)
+                            InfoStud(color: .green, sign: "wifi.circle.fill")
                         }
+                        else {
+                            InfoStud(color: .pink, sign: "minus.circle.fill")
+                        }
+                        
                     }
                 }
             }
@@ -65,6 +79,18 @@ struct ContentView: View {
             .buttonStyle(.glassProminent)
             
         }
+    }
+}
+
+struct InfoStud: View {
+    var color: Color
+    var sign = "diamond"
+    
+    var body: some View {
+        Image(systemName: sign)
+            .resizable()
+            .frame(width: 10, height: 10)
+            .foregroundStyle(color)
     }
 }
 
