@@ -191,6 +191,7 @@ extension RowingMachineAgent {
                 self.latestPower = power
             }
             self.records.append(newRecord)
+            self.onUpdate(newRecord)
         }
     }
 }
@@ -208,8 +209,11 @@ extension RowingMachineAgent {
 
     private let ftmsServiceUUID = CBUUID(string: "1826")
     private let rowerDataCharacteristicUUID = CBUUID(string: "2AD1")
+    
+    let onUpdate: (RowingRecord) -> Void
 
-    override init() {
+    init(onUpdate: @escaping (RowingRecord) -> Void) {
+        self.onUpdate = onUpdate
         super.init()
         centralManager = CBCentralManager(delegate: self, queue: nil, options: [CBCentralManagerOptionShowPowerAlertKey: true])
     }

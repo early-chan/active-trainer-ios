@@ -1,8 +1,33 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State var rowingMachineBuffer = SampleBuffer<RowingRecord>(rate: 1.0) { _ in }
+    
+    @State var rowingMachine = RowingMachineAgent() { _ in }
     @State var workoutAgent = WorkoutAgent()
-    @State var rowingMachine = RowingMachineAgent()
+    
+    @State var message: String?
+    @State var savedData: String?
+    
+    func completeWorkout() async throws {
+        rowingMachine.disconnect()
+        workoutAgent.completeWorkout()
+        
+        let workoutData = RowingWorkoutData(rowingRecords: rowingMachine.records, heartRateRecords: workoutAgent.records)
+        
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [ .prettyPrinted, .sortedKeys ]
+        encoder.dateEncodingStrategy = .iso8601
+        
+        let data = try encoder.encode(workoutData)
+        try data.write(to: URL.documentsDirectory.appending(component: "Workout Data \(Date().formatted(.http)).json"), options: .atomic)
+    }
+    
+    struct RowingWorkoutData: Codable {
+        var rowingRecords: [RowingRecord]
+        var heartRateRecords: [HeartRateRecord]
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -15,6 +40,10 @@ struct ContentView: View {
 
             ScrollView {
                 VStack(spacing: 24) {
+                    
+                    if let message {
+                        LabeledContent { Text(message) } label: { Image(systemName: "info.circle") }
+                    }
                     
                     if workoutAgent.isWorkoutActive {
                         TimelineView(.periodic(from: .now, by: 1.0)) { _ in
@@ -34,6 +63,21 @@ struct ContentView: View {
                     DividerLine()
                     DisplayMetricTile(label: "STROKE RATE", value: rowingMachine.latestStrokeRate.map { String(format: "%.1f", $0) } ?? "--", unit: "SPM")
                     
+                    Spacer()
+                    
+                    Button("View saved data") {
+                        savedData = try? FileManager.default.contentsOfDirectory(at: URL.documentsDirectory, includingPropertiesForKeys: [ ]).compactMap {
+                            String(data: try Data(contentsOf: $0), encoding: .utf8)
+                        }.joined(separator: "\n\n")
+                    }
+                    .buttonStyle(.glass)
+                    
+                    if let savedData {
+                        Text(savedData).monospaced().contextMenu {
+                            Button("Clear", systemImage: "eraser") { self.savedData = nil }
+                        }
+                    }
+                    
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 40)
@@ -43,7 +87,13 @@ struct ContentView: View {
             LabeledContent {
                 
                 if workoutAgent.isWorkoutActive {
-                    Button("Stop Workout", action: workoutAgent.stopWorkout).tint(.pink)
+                    Button("Complete Workout") {
+                        Task {
+                            do { try await completeWorkout() }
+                            catch { message = error.localizedDescription }
+                        }
+                    }
+                        .tint(.pink)
                 }
                 else {
                     Button("Start Workout", action: workoutAgent.startWorkout).tint(.green)

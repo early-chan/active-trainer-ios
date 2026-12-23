@@ -59,7 +59,7 @@ class WorkoutAgent: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDele
         }
     }
 
-    func stopWorkout() {
+    func completeWorkout() {
         workoutSession?.end()
         builder?.endCollection(withEnd: Date()) { [weak self] _, _ in
             self?.builder?.finishWorkout { _, _ in

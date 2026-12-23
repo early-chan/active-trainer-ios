@@ -258,6 +258,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Active-Trainer-Info.plist";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Uninterrupted session monitoring";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "AirPods Pro 3 heart-rate sensor data";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Rowing machine data";
@@ -295,6 +296,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Active-Trainer-Info.plist";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Uninterrupted session monitoring";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "AirPods Pro 3 heart-rate sensor data";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Rowing machine data";
